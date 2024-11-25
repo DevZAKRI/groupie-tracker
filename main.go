@@ -1,20 +1,48 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
-	"groupie/backend"
+	"groupie/server"
 	"net/http"
 )
 
 func main() {
-	http.Handle("/assets/", http.StripPrefix("/assets/", http.FileServer(http.Dir("assets"))))
-	http.HandleFunc("/", backend.IndexHandler)
-	http.HandleFunc("/artist/", backend.ArtistHandler) // Dynamic artist page route
-	fmt.Println("Server Started: http://localhost:8080")
-	err := http.ListenAndServe(":8080", nil)
+	http.HandleFunc("/assets/", server.AssetsHandler)
+	//http.Handle("/assets/", http.StripPrefix("/assets/", http.FileServer(http.Dir("assets"))))
+	http.HandleFunc("/artist/", server.ArtistHandler)
+	http.HandleFunc("/", server.HomeHandler)
+	http.HandleFunc("/about/", server.AboutHandler)
+	fmt.Print("http://localhost:8080")
+	err := http.ListenAndServe("localhost:8080", nil)
+	if err != nil {
+		fmt.Println("Server Failed!!")
+	}
+
+}
+
+func init() {
+	artistData, err := http.Get(server.URL)
 	if err != nil {
 		fmt.Println(err)
-		fmt.Println("Server Failed")
+		return
+	}
+	defer artistData.Body.Close()
+	relationsData, err := http.Get(server.URL1)
+	if err != nil {
+		fmt.Println(err)
+	}
+	defer relationsData.Body.Close()
+
+	err = json.NewDecoder(artistData.Body).Decode(&server.Artist)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	err = json.NewDecoder(relationsData.Body).Decode(&server.Relation)
+	if err != nil {
+		fmt.Println(err)
 		return
 	}
 
