@@ -13,7 +13,10 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request) {
 		ErrorPage(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		return
 	}
-
+	if r.URL.Path == "/artist/" { // if the URL is "/artist", it returns a "Page Not Found" error.
+		ErrorPage(w, "Bad REquest - No Artist Id Selected", http.StatusBadRequest)
+		return
+	}
 	tmp, err := template.ParseFiles("templates/artist.html")
 	if err != nil {
 		ErrorPage(w, "Internal Server Error", http.StatusInternalServerError)
@@ -65,7 +68,7 @@ func ArtistHandler(w http.ResponseWriter, r *http.Request) {
 	if len(Artist) >= id {
 		tmp.Execute(w, ArtistData)
 	} else {
-		ErrorPage(w, "Page Not Found", http.StatusNotFound)
+		ErrorPage(w, "Page Note Found", http.StatusNotFound)
 		return
 	}
 }
